@@ -550,6 +550,76 @@ export const MobileStorefront = ({ onNavigate }) => {
     });
   }, [products, categories, selectedCategoryId, selectedSubcategoryId, selectedBrand, searchQuery, activeTabFilter]);
 
+  // Live search suggestions shown under the hero search bar while typing
+  const [isSearchFocused, setIsSearchFocused] = useState(false);
+  const searchBoxRef = useRef(null);
+
+  useEffect(() => {
+    const handleOutside = (e) => {
+      if (searchBoxRef.current && !searchBoxRef.current.contains(e.target)) {
+        setIsSearchFocused(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutside);
+    document.addEventListener('touchstart', handleOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      document.removeEventListener('touchstart', handleOutside);
+    };
+  }, []);
+
+  const searchSuggestions = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return { products: [], categories: [] };
+
+    // Rank: name starts with query > a word starts with query > contains anywhere
+    const rank = (text = '') => {
+      const s = text.toLowerCase();
+      if (s.startsWith(q)) return 0;
+      if (s.split(/\s+/).some((w) => w.startsWith(q))) return 1;
+      if (s.includes(q)) return 2;
+      return -1;
+    };
+
+    const matchedProducts = products
+      .map((p) => {
+        const catName = p.categoryName || (typeof p.categoryId === 'object' ? p.categoryId?.name : '') || '';
+        const brandName = p.brandName || (typeof p.brandId === 'object' ? p.brandId?.name : '') || '';
+        const nameRank = rank(p.name);
+        const otherRank = [catName, p.subcategoryName, brandName]
+          .map(rank)
+          .filter((r) => r >= 0);
+        const score = nameRank >= 0 ? nameRank : otherRank.length ? 3 + Math.min(...otherRank) : -1;
+        return { p, catName, score };
+      })
+      .filter((x) => x.score >= 0)
+      .sort((a, b) => a.score - b.score || (a.p.name || '').localeCompare(b.p.name || ''))
+      .slice(0, 6);
+
+    const matchedCategories = categories
+      .filter((c) => rank(c.name) >= 0)
+      .sort((a, b) => rank(a.name) - rank(b.name))
+      .slice(0, 3);
+
+    return { products: matchedProducts, categories: matchedCategories };
+  }, [searchQuery, products, categories]);
+
+  const showSearchSuggestions = isSearchFocused && searchQuery.trim().length > 0;
+
+  // Highlight the typed part inside a suggestion
+  const highlightMatch = (text = '') => {
+    const q = searchQuery.trim();
+    const idx = q ? text.toLowerCase().indexOf(q.toLowerCase()) : -1;
+    if (idx < 0) return text;
+    return (
+      <>
+        {text.slice(0, idx)}
+        <span className="text-[#FF7622]">{text.slice(idx, idx + q.length)}</span>
+        {text.slice(idx + q.length)}
+      </>
+    );
+  };
+
   // Show 8 items initially and load 8 more on "Show More"
   const ITEMS_PER_PAGE = 8;
   const [visibleCount, setVisibleCount] = useState(ITEMS_PER_PAGE);
@@ -600,9 +670,9 @@ export const MobileStorefront = ({ onNavigate }) => {
       {/* =============================================================
           1. HERO — Compact mobile brand hero (admin image)
          ============================================================= */}
-      <section className="relative overflow-hidden text-white rounded-b-[1.75rem] shadow-lg">
-        {/* Background */}
-        <div className="absolute inset-0 bg-[#2a1a0c]">
+      <section className="relative z-20 text-white rounded-b-[1.75rem] shadow-lg">
+        {/* Background (clipped here, not on the section, so the search suggestions can drop below the hero) */}
+        <div className="absolute inset-0 overflow-hidden rounded-b-[1.75rem] bg-[#2a1a0c]">
           {heroImage ? (
             <img
               src={heroImage}
@@ -715,13 +785,29 @@ export const MobileStorefront = ({ onNavigate }) => {
             </div>
 
             {/* Search */}
-            <div className="animate-hero-fade-up-delay-3 flex items-center bg-white rounded-full px-3.5 py-2.5 shadow-lg text-slate-800">
+            <div ref={searchBoxRef} className="animate-hero-fade-up-delay-3 relative z-40">
+            <div className="flex items-center bg-white rounded-full px-3.5 py-2.5 shadow-lg text-slate-800">
               <Search className="w-4 h-4 text-[#FF7622] shrink-0 mr-2" />
               <input
                 type="text"
                 value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value);
+                  setIsSearchFocused(true);
+                }}
+                onFocus={() => setIsSearchFocused(true)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.currentTarget.blur();
+                    setIsSearchFocused(false);
+                    document.getElementById('supermarket-products-section')?.scrollIntoView({ behavior: 'smooth' });
+                  } else if (e.key === 'Escape') {
+                    setIsSearchFocused(false);
+                  }
+                }}
                 placeholder={t.searchPlaceholder}
+                autoComplete="off"
+                enterKeyHint="search"
                 className="w-full text-xs font-semibold bg-transparent placeholder:text-slate-400 focus:outline-none"
               />
               {searchQuery ? (
@@ -736,6 +822,94 @@ export const MobileStorefront = ({ onNavigate }) => {
                   <SlidersHorizontal className="w-3 h-3" />
                 </div>
               )}
+            </div>
+
+            {/* Suggestions dropdown */}
+            {showSearchSuggestions && (
+              <div className="absolute left-0 right-0 top-full mt-2 bg-white rounded-2xl shadow-xl border border-slate-200/80 overflow-hidden text-slate-800 animate-in fade-in slide-in-from-top-1 duration-150">
+                <div className="max-h-[55vh] overflow-y-auto overscroll-contain">
+                  {searchSuggestions.categories.length > 0 && (
+                    <div className="px-3 pt-3 pb-1">
+                      <p className="text-[10px] font-black uppercase tracking-wider text-slate-400 mb-1.5">Categories</p>
+                      <div className="flex flex-wrap gap-1.5">
+                        {searchSuggestions.categories.map((cat) => (
+                          <button
+                            key={cat._id}
+                            type="button"
+                            onClick={() => {
+                              setSearchQuery('');
+                              setIsSearchFocused(false);
+                              if (selectedCategoryId !== cat._id) {
+                                handleSelectCategory(cat._id);
+                              } else {
+                                document.getElementById('daily-categories-block')?.scrollIntoView({ behavior: 'smooth' });
+                              }
+                            }}
+                            className="flex items-center gap-1.5 pl-1 pr-2.5 py-1 rounded-full bg-orange-50 border border-orange-100 text-[11px] font-bold text-[#1F2229] active:scale-95 transition-transform"
+                          >
+                            <img
+                              src={cat.image || getCategoryFallbackImage(cat.name)}
+                              alt=""
+                              className="w-5 h-5 rounded-full object-cover"
+                            />
+                            <span>{highlightMatch(cat.name)}</span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {searchSuggestions.products.length > 0 ? (
+                    <div className="py-1">
+                      <p className="px-3 pt-2 pb-1 text-[10px] font-black uppercase tracking-wider text-slate-400">Products</p>
+                      {searchSuggestions.products.map(({ p, catName }) => (
+                        <button
+                          key={p._id}
+                          type="button"
+                          onClick={() => {
+                            setIsSearchFocused(false);
+                            onNavigate?.(`product/${p._id}`);
+                          }}
+                          className="w-full flex items-center gap-3 px-3 py-2 text-left active:bg-orange-50 hover:bg-slate-50 transition-colors"
+                        >
+                          <img
+                            src={p.image || getProductFallbackImage(p.name)}
+                            alt=""
+                            className="w-9 h-9 rounded-lg object-cover bg-slate-100 shrink-0"
+                            loading="lazy"
+                          />
+                          <div className="min-w-0 flex-1">
+                            <p className="text-xs font-bold text-[#1F2229] truncate">{highlightMatch(p.name)}</p>
+                            {catName && (
+                              <p className="text-[10px] font-semibold text-slate-400 truncate">{catName}</p>
+                            )}
+                          </div>
+                          <ArrowRight className="w-3.5 h-3.5 text-slate-300 shrink-0" />
+                        </button>
+                      ))}
+                    </div>
+                  ) : searchSuggestions.categories.length === 0 ? (
+                    <div className="px-4 py-5 text-center text-xs font-semibold text-slate-400">
+                      No matches for "{searchQuery.trim()}"
+                    </div>
+                  ) : null}
+                </div>
+
+                {searchSuggestions.products.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsSearchFocused(false);
+                      document.getElementById('supermarket-products-section')?.scrollIntoView({ behavior: 'smooth' });
+                    }}
+                    className="w-full px-3 py-2.5 border-t border-slate-100 text-[11px] font-black text-[#FF7622] flex items-center justify-center gap-1 active:bg-orange-50"
+                  >
+                    <span>See all results for "{searchQuery.trim()}"</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
+            )}
             </div>
           </div>
         </div>

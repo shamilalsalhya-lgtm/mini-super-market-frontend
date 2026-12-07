@@ -389,7 +389,7 @@ export const ShopCatalogPage = ({ onNavigate }) => {
           </div>
 
           {/* Right Product Grid */}
-          <div className="flex-1 space-y-6">
+          <div className="flex-1 w-full min-w-0 space-y-6">
             
             {/* Top Sort & Count Bar */}
             <div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
