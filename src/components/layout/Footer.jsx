@@ -53,7 +53,7 @@ export const Footer = ({ onNavigate }) => {
     { label: 'Home', route: 'home' },
     { label: 'Product Catalog', route: 'shop' },
     { label: 'Our Story', route: 'about' },
-    { label: 'Media', route: 'news' },
+    // { label: 'Media', route: 'news' },
     { label: 'Contact', route: 'contact' },
   ];
 
