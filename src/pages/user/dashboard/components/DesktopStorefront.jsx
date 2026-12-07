@@ -66,7 +66,7 @@ export const DesktopStorefront = ({ onNavigate }) => {
   // Language state (synced with app_language)
   const [selectedLang, setSelectedLang] = useState(getAppLanguage);
 
-  const heroImage = appearance?.heroImageUrl || '';
+  const heroImage = appearance?.heroImageUrl || '/images/hero-bakery-banner.jpg';
   const brandName = appearance?.platformName || 'Al Salhiya Center For Catering';
   const brandLogo = appearance?.logoUrl || '/al-salhiya-logo.jpg';
 
@@ -256,12 +256,12 @@ export const DesktopStorefront = ({ onNavigate }) => {
          ============================================================= */}
       <section className="relative min-h-[72vh] lg:min-h-[78vh] overflow-hidden flex items-end lg:items-center">
         {/* Background image from admin (or branded fallback) */}
-        <div className="absolute inset-0 bg-[#0e1d4a]">
+        <div className="absolute inset-0 bg-[#2a1a0c]">
           {heroImage ? (
             <img
               src={heroImage}
               alt={brandName}
-              className="w-full h-full object-cover animate-hero-ken-burns"
+              className="w-full h-full object-cover object-[70%_center] animate-hero-ken-burns"
             />
           ) : (
             <div className="w-full h-full bg-gradient-to-br from-[#18308c] via-[#0e1d4a] to-[#1a0f08] flex items-center justify-center">
@@ -272,8 +272,9 @@ export const DesktopStorefront = ({ onNavigate }) => {
               />
             </div>
           )}
-          <div className="absolute inset-0 bg-gradient-to-r from-[#0a1228]/90 via-[#0e1d4a]/72 to-[#0e1d4a]/35" />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0a1228]/80 via-transparent to-black/20" />
+          {/* Warm overlay: dark on the left for readable text, clear on the right so the bakes show */}
+          <div className="absolute inset-0 bg-gradient-to-r from-[#1f1208]/90 via-[#2a1a0c]/55 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#1f1208]/70 via-transparent to-transparent" />
         </div>
 
         <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24">

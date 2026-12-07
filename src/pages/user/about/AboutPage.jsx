@@ -13,9 +13,6 @@ import { usePlatform } from '../../../context/PlatformContext';
 export const AboutPage = ({ onNavigate }) => {
   const { appearance } = usePlatform();
   const brandName = appearance?.platformName || 'Al Salhiya Center For Catering';
-  const brandTagline =
-    appearance?.tagline ||
-    'Premium baked snacks, crafted with heritage since 1991';
   const brandLogo = appearance?.logoUrl || '/al-salhiya-logo.jpg';
   const heroImage = appearance?.heroImageUrl || brandLogo;
 
@@ -26,15 +23,20 @@ export const AboutPage = ({ onNavigate }) => {
       <section className="bg-[#FFF9F5] py-16 lg:py-20 border-b border-orange-100/60">
         <div className="max-w-7xl mx-auto px-6 text-center space-y-4">
           <span className="text-xs font-black uppercase tracking-widest text-[#FF7622]">
-            About {brandName}
+            Our Story
           </span>
           <h1 className="text-3xl sm:text-5xl font-black text-[#1F2229] tracking-tight max-w-3xl mx-auto leading-tight">
-            Supplying Premium Products to Retail Partners
+            Made in Kuwait for Local Retailers
           </h1>
           <p className="text-sm sm:text-base text-slate-600 max-w-2xl mx-auto leading-relaxed">
-            {brandName} is a manufacturing and wholesale company. We craft quality products
-            and distribute them to retail chains and partners across Kuwait —
-            not a consumer grocery or doorstep delivery service.
+            Al Salhiya Center for Catering produces bakery and packaged food products in
+            Sulaibiya Industrial Area, Kuwait. Our range includes croissants, fatayer, pizza,
+            cakes, pound cakes, maamoul, rusks, parathas and many other bakery items, which we
+            supply to supermarkets and other retail partners in Kuwait.
+          </p>
+          <p className="text-sm sm:text-base text-slate-600 max-w-2xl mx-auto leading-relaxed">
+            Our product catalog gives retail buyers an easy way to explore the range and get in
+            touch about product listings and wholesale orders.
           </p>
         </div>
       </section>
@@ -49,11 +51,9 @@ export const AboutPage = ({ onNavigate }) => {
             <h2 className="text-3xl sm:text-4xl font-black text-[#1F2229] leading-snug">
               From Our Production Lines to Your Store Shelves
             </h2>
-            <p className="text-sm text-slate-600 leading-relaxed">
-              At {brandName}, we believe retail partners deserve reliable supply,
-              consistent quality, and products built with tradition. {brandTagline}.
-              Our catalog helps retailers browse, plan, and order the range we manufacture
-              for wholesale distribution.
+            <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
+              To make bakery and packaged food products of consistent quality and provide
+              retail partners in Kuwait with a dependable supply.
             </p>
             
             <div className="space-y-3 pt-2">

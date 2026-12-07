@@ -152,7 +152,7 @@ export const MobileStorefront = ({ onNavigate }) => {
   const [brands, setBrands] = useState([]);
   const [products, setProducts] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
-  const heroImage = appearance?.heroImageUrl || '';
+  const heroImage = appearance?.heroImageUrl || '/images/hero-bakery-banner.jpg';
   const brandName = appearance?.platformName || 'Al Salhiya Center For Catering';
   const brandLogo = appearance?.logoUrl || '/al-salhiya-logo.jpg';
 
@@ -602,7 +602,7 @@ export const MobileStorefront = ({ onNavigate }) => {
          ============================================================= */}
       <section className="relative overflow-hidden text-white rounded-b-[1.75rem] shadow-lg">
         {/* Background */}
-        <div className="absolute inset-0 bg-[#0e1d4a]">
+        <div className="absolute inset-0 bg-[#2a1a0c]">
           {heroImage ? (
             <img
               src={heroImage}
@@ -615,7 +615,8 @@ export const MobileStorefront = ({ onNavigate }) => {
               <div className="absolute -bottom-20 -left-10 w-64 h-64 rounded-full bg-amber-400/10 blur-3xl" />
             </div>
           )}
-          <div className="absolute inset-0 bg-gradient-to-b from-black/45 via-[#0e1d4a]/50 to-[#0a1228]/95" />
+          {/* Warm overlay: lighter at top so the bakes show, darker at bottom for readable text */}
+          <div className="absolute inset-0 bg-gradient-to-b from-[#1f1208]/35 via-[#2a1a0c]/50 to-[#1f1208]/90" />
         </div>
 
         <div className="relative z-10 flex flex-col px-4 pt-3 pb-4 min-h-[42vh]">
@@ -974,15 +975,17 @@ export const MobileStorefront = ({ onNavigate }) => {
         className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-xs py-2 px-4 mt-4 transition-all"
       >
         {/* Category circles skeleton while loading */}
-        {isLoading && (
+        {/* Show the skeleton OR the real strip, never both stacked */}
+        {isLoading && categoryStripItems.length === 0 ? (
           <div className="flex items-start overflow-hidden py-1" aria-busy="true">
             {[1, 2, 3, 4, 5, 6].map((i) => (
-              <Shimmer key={i} className="w-16 h-16 rounded-full shrink-0 mr-[18px]" />
+              <div key={i} className="w-[72px] mr-2.5 shrink-0 flex justify-center">
+                <Shimmer className="w-16 h-16 rounded-full" />
+              </div>
             ))}
           </div>
-        )}
-
-        {/* Circular Categories — floating infinite marquee (matches web storefront) */}
+        ) : (
+        /* Circular Categories — floating infinite marquee (matches web storefront) */
         <div
           ref={categoryStripRef}
           className="overflow-x-auto overflow-y-hidden py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
@@ -1041,6 +1044,7 @@ export const MobileStorefront = ({ onNavigate }) => {
           })}
           </div>
         </div>
+        )}
       </section>
 
       {/* =============================================================
