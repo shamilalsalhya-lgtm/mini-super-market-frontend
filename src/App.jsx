@@ -1,8 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useLayoutEffect } from 'react';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { PlatformProvider } from './context/PlatformContext';
 import { CartProvider } from './context/CartContext';
 import { Login } from './pages/auth/Login';
+import { useAppLanguage, startDomTranslation } from './locales/dynamicTranslate';
 
 // User / Customer Components
 import { UserLayout } from './components/layout/UserLayout';
@@ -83,6 +84,16 @@ const AdminRouter = () => {
 
   const [currentRoute, setCurrentRoute] = useState(getRouteFromUrl);
   const [refreshKey, setRefreshKey] = useState(0);
+
+  // Translate the entire customer website (every page, incl. 404/500) into the
+  // selected language. Admin and admin-login screens are never translated.
+  const appLang = useAppLanguage();
+  const isAdminScreen = currentRoute === 'login' || currentRoute === 'admin' || currentRoute.startsWith('admin/');
+  // useLayoutEffect: runs before the browser paints, so English never flashes
+  useLayoutEffect(() => {
+    if (isAdminScreen) return undefined;
+    return startDomTranslation(appLang);
+  }, [appLang, isAdminScreen]);
 
   useEffect(() => {
     const handlePopState = () => {

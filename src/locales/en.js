@@ -91,4 +91,9 @@ export default {
   media: 'Media',
   getInTouch: 'Get in touch',
   copyright: '© 2026 Al Salhiya Center For Catering • All rights reserved. Physical Store Catalog System.',
+  quickLinks: 'Quick links',
+  viewAllProducts: 'View all products',
+  viewAll: 'View all →',
+  allRightsReserved: 'All rights reserved.',
+  scrollToTop: 'Scroll to top',
 };

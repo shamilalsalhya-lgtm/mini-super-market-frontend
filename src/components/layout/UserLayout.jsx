@@ -31,9 +31,12 @@ import { useCart } from '../../context/CartContext';
 import { Alert, AlertTitle, AlertDescription } from '../ui/alert';
 import ApiClient from '../../api/client';
 import { LANGUAGES, getTranslation, setAppLanguage, getAppLanguage } from '../../locales';
+import { useAppLanguage } from '../../locales/dynamicTranslate';
 import { Footer } from './Footer';
 
 export const UserLayout = ({ currentRoute = 'home', onRouteChange, onRefresh, children }) => {
+  // Re-fetch (and re-translate) dynamic data when the language changes
+  const dataLang = useAppLanguage();
   const { user, isAuthenticated, logout } = useAuth();
   const { toastMessage } = useCart();
   const toast = typeof toastMessage === 'string'
@@ -136,7 +139,7 @@ export const UserLayout = ({ currentRoute = 'home', onRouteChange, onRefresh, ch
         })));
       })
       .catch(() => {});
-  }, []);
+  }, [dataLang]);
   const filteredItems = searchQuery.trim() === ''
     ? []
     : liveCatalog.filter(item =>
@@ -174,7 +177,7 @@ export const UserLayout = ({ currentRoute = 'home', onRouteChange, onRefresh, ch
           )}
 
           {/* Right: Language Switch */}
-          <div className="relative" ref={langDropdownRef}>
+          <div translate="no" className="relative" ref={langDropdownRef}>
             <button
               type="button"
               onClick={() => setIsLangOpen((prev) => !prev)}
@@ -460,7 +463,7 @@ export const UserLayout = ({ currentRoute = 'home', onRouteChange, onRefresh, ch
               {/* Mobile Menu Language Selector */}
               <div className="pt-2.5 mt-2 border-t border-slate-100 flex items-center justify-between px-3 py-1">
                 <span className="text-[11px] font-bold text-slate-400">Language</span>
-                <div className="flex items-center space-x-1.5">
+                <div translate="no" className="flex items-center space-x-1.5">
                   {LANGUAGES.map((l) => (
                     <button
                       key={l.code}

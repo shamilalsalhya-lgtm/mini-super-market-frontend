@@ -91,4 +91,9 @@ export default {
   media: 'मीडिया',
   getInTouch: 'संपर्क करें',
   copyright: '© 2026 अल सल्हिया सेंटर फॉर कैटरिंग • सर्वाधिकार सुरक्षित।',
+  quickLinks: 'त्वरित लिंक',
+  viewAllProducts: 'सभी उत्पाद देखें',
+  viewAll: 'सभी देखें →',
+  allRightsReserved: 'सर्वाधिकार सुरक्षित।',
+  scrollToTop: 'ऊपर जाएं',
 };

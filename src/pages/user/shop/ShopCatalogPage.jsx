@@ -30,6 +30,7 @@ import { Slider } from '@/components/ui/slider';
 import { cn } from '@/lib/utils';
 import { Shimmer, ProductCardShimmer } from '@/components/common/Shimmer';
 import ApiClient from '@/api/client';
+import { useAppLanguage } from '@/locales/dynamicTranslate';
 
 // Fallback product images matching Home
 const getProductFallbackImage = (name = '') => {
@@ -44,6 +45,9 @@ const getProductFallbackImage = (name = '') => {
 };
 
 export const ShopCatalogPage = ({ onNavigate }) => {
+  // Re-fetch (and re-translate) dynamic data when the language changes
+  const dataLang = useAppLanguage();
+  const hasLoadedRef = useRef(false);
   const [selectedCategory, setSelectedCategory] = useState('ALL');
   const [selectedSubcategory, setSelectedSubcategory] = useState('ALL');
   const [selectedBrand, setSelectedBrand] = useState('ALL');
@@ -62,7 +66,8 @@ export const ShopCatalogPage = ({ onNavigate }) => {
 
     const fetchCatalogData = async () => {
       try {
-        setLoading(true);
+        // Show the loading skeleton only on first load, not when re-fetching for a language switch
+        if (!hasLoadedRef.current) setLoading(true);
         const [productsRes, categoriesRes, subcategoriesRes, brandsRes] = await Promise.allSettled([
           ApiClient.get('/products'),
           ApiClient.get('/categories'),
@@ -128,7 +133,7 @@ export const ShopCatalogPage = ({ onNavigate }) => {
       } catch (err) {
         console.error('Failed to load catalog:', err);
       } finally {
-        if (isMounted) setLoading(false);
+        if (isMounted) { hasLoadedRef.current = true; setLoading(false); }
       }
     };
 
@@ -137,7 +142,7 @@ export const ShopCatalogPage = ({ onNavigate }) => {
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [dataLang]);
 
   // Category list with counts
   const categoriesList = useMemo(() => {

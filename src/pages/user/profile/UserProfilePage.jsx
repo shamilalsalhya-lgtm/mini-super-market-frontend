@@ -40,8 +40,11 @@ import {
 import { useAuth } from '../../../context/AuthContext';
 import ApiClient from '../../../api/client';
 import { Shimmer } from '../../../components/common/Shimmer';
+import { useAppLanguage } from '../../../locales/dynamicTranslate';
 
 export const UserProfilePage = ({ onNavigate, initialTab = 'profile' }) => {
+  // Re-fetch (and re-translate) dynamic data when the language changes
+  const dataLang = useAppLanguage();
   const { user, logout } = useAuth();
   const [activeTab, setActiveTab] = useState(initialTab || 'profile'); // 'profile' | 'orders' | 'wallet'
   const [orders, setOrders] = useState([]);
@@ -112,7 +115,7 @@ export const UserProfilePage = ({ onNavigate, initialTab = 'profile' }) => {
     return () => {
       isMounted = false;
     };
-  }, [user]);
+  }, [user, dataLang]);
 
   // Fetch genuine User Profile and Addresses
   const fetchProfileAndAddresses = async () => {
@@ -357,6 +360,7 @@ export const UserProfilePage = ({ onNavigate, initialTab = 'profile' }) => {
       await addToCart({
         _id: item.productId || item._id,
         name: item.name,
+        __orig: item.__orig,
         price: item.price,
         image: item.image,
       }, item.quantity || 1);

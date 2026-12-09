@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import ApiClient from '../api/client';
 import { useAuth } from './AuthContext';
+import { useAppLanguage, originalValue } from '../locales/dynamicTranslate';
 
 const CartContext = createContext(null);
 
@@ -24,6 +25,8 @@ export const calculateDynamicDeliveryFee = (items) => {
 };
 
 export const CartProvider = ({ children }) => {
+  // Re-fetch (and re-translate) dynamic data when the language changes
+  const dataLang = useAppLanguage();
   const { user, isAuthenticated } = useAuth();
   const [cart, setCart] = useState({
     items: [],
@@ -69,7 +72,7 @@ export const CartProvider = ({ children }) => {
 
   useEffect(() => {
     fetchCart();
-  }, [isAuthenticated, user?._id]);
+  }, [isAuthenticated, user?._id, dataLang]);
 
   const showToast = (msg) => {
     const payload = typeof msg === 'string'
@@ -99,13 +102,14 @@ export const CartProvider = ({ children }) => {
 
     const itemData = {
       productId: product._id || product.id,
-      name: product.name,
+      // Always store the original (English) text, never the translated one
+      name: originalValue(product, 'name'),
       price: Number(product.price) || 0,
       originalPrice: Number(product.originalPrice || product.mrp) || (Number(product.price) * 1.25),
       image: product.image || 'https://images.unsplash.com/photo-1542838132-92c53300491e?w=400&auto=format&fit=crop&q=80',
       quantity: Number(quantity) || 1,
       unit: product.unit || 'piece',
-      category: product.categoryName || product.category || 'General',
+      category: originalValue(product, 'categoryName') || originalValue(product, 'category') || 'General',
       categoryId: product.categoryId || null,
       deliveryPrice: resolvedDeliveryPrice,
     };
@@ -246,10 +250,10 @@ export const CartProvider = ({ children }) => {
       clientDeliveryFee: cart.deliveryFee || 0,
       clientItems: (cart.items || []).map((i) => ({
         productId: i.productId || i._id,
-        name: i.name,
+        name: originalValue(i, 'name'),
         price: i.price,
         quantity: i.quantity,
-        category: i.category,
+        category: originalValue(i, 'category'),
         deliveryPrice: i.deliveryPrice,
       })),
     });
@@ -274,10 +278,10 @@ export const CartProvider = ({ children }) => {
       // Pass client cart as fallback in case server cart is empty
       clientItems: (cart.items || []).map((i) => ({
         productId: i.productId || i._id,
-        name: i.name,
+        name: originalValue(i, 'name'),
         price: i.price,
         quantity: i.quantity,
-        category: i.category,
+        category: originalValue(i, 'category'),
         deliveryPrice: i.deliveryPrice,
       })),
       clientTotal: cart.subtotal || 0,

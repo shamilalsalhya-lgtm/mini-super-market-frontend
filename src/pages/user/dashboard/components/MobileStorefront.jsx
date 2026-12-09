@@ -142,10 +142,15 @@ const DEAL_ACCENTS = [
 ];
 
 import { LANGUAGES, getTranslation, setAppLanguage, getAppLanguage } from '../../../../locales';
+import { useAppLanguage, useTranslatedText } from '../../../../locales/dynamicTranslate';
 
 export const MobileStorefront = ({ onNavigate }) => {
+  // Re-fetch (and re-translate) dynamic data when the language changes
+  const dataLang = useAppLanguage();
+  const hasLoadedRef = useRef(false);
   const { user, isAuthenticated } = useAuth();
   const { appearance } = usePlatform();
+  const translatedTagline = useTranslatedText(appearance?.tagline);
 
   const [categories, setCategories] = useState([]);
   const [subcategories, setSubcategories] = useState([]);
@@ -243,7 +248,8 @@ export const MobileStorefront = ({ onNavigate }) => {
   // Fetch catalog collections
   useEffect(() => {
     let isMounted = true;
-    setIsLoading(true);
+    // Show the loading skeleton only on first load, not when re-fetching for a language switch
+    if (!hasLoadedRef.current) setIsLoading(true);
 
     Promise.allSettled([
       ApiClient.get('/categories'),
@@ -280,13 +286,15 @@ export const MobileStorefront = ({ onNavigate }) => {
         localStorage.removeItem('app_offers');
       } catch (_) {}
 
+      hasLoadedRef.current = true;
+
       setIsLoading(false);
     }).catch(() => {
-      if (isMounted) setIsLoading(false);
+      if (isMounted) { hasLoadedRef.current = true; setIsLoading(false); }
     });
 
     return () => { isMounted = false; };
-  }, []);
+  }, [dataLang]);
 
   // Active offers from the database (Storefront Carousel)
   const [dashboardOffers, setDashboardOffers] = useState([]);
@@ -706,7 +714,7 @@ export const MobileStorefront = ({ onNavigate }) => {
               </div>
             </div>
 
-            <div className="relative shrink-0" ref={langDropdownRef}>
+            <div translate="no" className="relative shrink-0" ref={langDropdownRef}>
               <button
                 type="button"
                 onClick={() => setIsLangOpen((prev) => !prev)}
@@ -760,7 +768,7 @@ export const MobileStorefront = ({ onNavigate }) => {
                 {t.heroTitle1}
               </h1>
               <p className="animate-hero-fade-up-delay-1 text-[11px] text-white/80 font-medium leading-relaxed line-clamp-2">
-                {appearance?.tagline || t.heroDesc}
+                {translatedTagline || t.heroDesc}
               </p>
             </div>
 

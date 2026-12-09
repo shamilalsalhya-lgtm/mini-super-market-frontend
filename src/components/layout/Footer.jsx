@@ -7,6 +7,8 @@ import {
 } from 'lucide-react';
 import { usePlatform } from '../../context/PlatformContext';
 import ApiClient from '../../api/client';
+import { useAppLanguage, useTranslatedText } from '../../locales/dynamicTranslate';
+import { getTranslation } from '../../locales';
 
 const WHATSAPP_MESSAGE = 'مرحباً الصالحية، أود معرفة المزيد عن منتجاتكم.';
 const WHATSAPP_URL = `https://wa.me/96597953527?text=${encodeURIComponent(WHATSAPP_MESSAGE)}`;
@@ -18,12 +20,16 @@ const WhatsAppIcon = ({ className }) => (
 );
 
 export const Footer = ({ onNavigate }) => {
+  // Re-fetch (and re-translate) dynamic data when the language changes
+  const dataLang = useAppLanguage();
+  const t = getTranslation(dataLang);
   const { appearance } = usePlatform();
   const brandName = appearance?.platformName || 'Al Salhiya Center For Catering';
   const brandLogo = appearance?.logoUrl || '/al-salhiya-logo.jpg';
-  const brandTagline =
+  const brandTagline = useTranslatedText(
     appearance?.tagline ||
-    'Premium products manufactured for retail partners since 1991.';
+    'Premium products manufactured for retail partners since 1991.'
+  );
 
   const [categories, setCategories] = useState([]);
 
@@ -43,18 +49,18 @@ export const Footer = ({ onNavigate }) => {
     return () => {
       mounted = false;
     };
-  }, []);
+  }, [dataLang]);
 
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const quickLinks = [
-    { label: 'Home', route: 'home' },
-    { label: 'Product Catalog', route: 'shop' },
-    { label: 'Our Story', route: 'about' },
-    // { label: 'Media', route: 'news' },
-    { label: 'Contact', route: 'contact' },
+    { label: t.home, route: 'home' },
+    { label: t.productCatalog, route: 'shop' },
+    { label: t.ourStory, route: 'about' },
+    // { label: t.media, route: 'news' },
+    { label: t.contact, route: 'contact' },
   ];
 
   // Show a clean subset in the footer (avoid huge lists)
@@ -63,7 +69,7 @@ export const Footer = ({ onNavigate }) => {
   return (
     <footer className="storefront-footer bg-[#181C2E] border-t border-stone-800 text-stone-300 relative z-20 font-sans pb-24 md:pb-12">
       <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 pt-12 sm:pt-14 pb-8">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-12 items-start text-left">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-12 items-start text-start">
           
           {/* Column 1: Brand Logo & Tagline */}
           <div className="space-y-4">
@@ -89,7 +95,7 @@ export const Footer = ({ onNavigate }) => {
           {/* Column 2: Quick Links */}
           <div className="space-y-3.5">
             <h4 className="text-sm font-bold text-white tracking-tight">
-              Quick links
+              {t.quickLinks}
             </h4>
             <ul className="space-y-2.5 text-xs sm:text-[13px] text-stone-400 font-normal">
               {quickLinks.map((link) => (
@@ -99,7 +105,7 @@ export const Footer = ({ onNavigate }) => {
                       onNavigate?.(link.route);
                       scrollToTop();
                     }}
-                    className="hover:text-[#FF7622] transition-colors cursor-pointer text-left block"
+                    className="hover:text-[#FF7622] transition-colors cursor-pointer text-start block"
                   >
                     {link.label}
                   </button>
@@ -111,7 +117,7 @@ export const Footer = ({ onNavigate }) => {
           {/* Column 3: Live Categories from API */}
           <div className="space-y-3.5">
             <h4 className="text-sm font-bold text-white tracking-tight">
-              Categories
+              {t.categories}
             </h4>
             <ul className="space-y-2.5 text-xs sm:text-[13px] text-stone-400 font-normal">
               {footerCategories.length > 0 ? (
@@ -122,7 +128,7 @@ export const Footer = ({ onNavigate }) => {
                         onNavigate?.('shop');
                         scrollToTop();
                       }}
-                      className="hover:text-[#FF7622] transition-colors cursor-pointer text-left block"
+                      className="hover:text-[#FF7622] transition-colors cursor-pointer text-start block"
                     >
                       {cat.name}
                     </button>
@@ -135,9 +141,9 @@ export const Footer = ({ onNavigate }) => {
                       onNavigate?.('shop');
                       scrollToTop();
                     }}
-                    className="hover:text-[#FF7622] transition-colors cursor-pointer text-left block"
+                    className="hover:text-[#FF7622] transition-colors cursor-pointer text-start block"
                   >
-                    View all products
+                    {t.viewAllProducts}
                   </button>
                 </li>
               )}
@@ -148,9 +154,9 @@ export const Footer = ({ onNavigate }) => {
                       onNavigate?.('shop');
                       scrollToTop();
                     }}
-                    className="text-[#FF7622] hover:text-orange-300 transition-colors cursor-pointer text-left block font-semibold"
+                    className="text-[#FF7622] hover:text-orange-300 transition-colors cursor-pointer text-start block font-semibold"
                   >
-                    View all →
+                    {t.viewAll}
                   </button>
                 </li>
               )}
@@ -160,7 +166,7 @@ export const Footer = ({ onNavigate }) => {
           {/* Column 4: Get in touch */}
           <div className="space-y-3.5">
             <h4 className="text-sm font-bold text-white tracking-tight">
-              Get in touch
+              {t.getInTouch}
             </h4>
             <div className="space-y-2 text-xs sm:text-[13px] text-stone-400">
               <p>
@@ -192,7 +198,7 @@ export const Footer = ({ onNavigate }) => {
               </p>
               
               {/* Social Icons */}
-              <div className="flex items-center space-x-3.5 pt-2 text-stone-300">
+              <div className="flex items-center gap-3.5 pt-2 text-stone-300">
                 <a 
                   href={WHATSAPP_URL}
                   target="_blank"
@@ -238,15 +244,15 @@ export const Footer = ({ onNavigate }) => {
         {/* Bottom Bar with Scroll-to-Top Action Button */}
         <div className="mt-12 pt-6 border-t border-stone-800 flex items-center justify-between">
           <p className="text-[11px] text-stone-500">
-            © {new Date().getFullYear()} {brandName}. All rights reserved.
+            © {new Date().getFullYear()} {brandName}. {t.allRightsReserved}
           </p>
 
           <button
             type="button"
             onClick={scrollToTop}
             className="w-10 h-10 rounded-full bg-[#272052] hover:bg-[#342b6d] text-white flex items-center justify-center shadow-md active:scale-95 transition-all cursor-pointer"
-            title="Scroll to top"
-            aria-label="Scroll to top"
+            title={t.scrollToTop}
+            aria-label={t.scrollToTop}
           >
             <ArrowUp className="w-4 h-4" />
           </button>

@@ -51,9 +51,14 @@ const getProductFallbackImage = (name = '') => {
 };
 
 import { getTranslation, getAppLanguage } from '../../../../locales';
+import { useAppLanguage, useTranslatedText } from '../../../../locales/dynamicTranslate';
 
 export const DesktopStorefront = ({ onNavigate }) => {
+  // Re-fetch (and re-translate) dynamic data when the language changes
+  const dataLang = useAppLanguage();
+  const hasLoadedRef = useRef(false);
   const { appearance } = usePlatform();
+  const translatedTagline = useTranslatedText(appearance?.tagline);
   const [categories, setCategories] = useState([]);
   const [subcategories, setSubcategories] = useState([]);
   const [brands, setBrands] = useState([]);
@@ -107,7 +112,8 @@ export const DesktopStorefront = ({ onNavigate }) => {
   // Live fetch from database API (the 5 collections)
   useEffect(() => {
     let isMounted = true;
-    setIsLoading(true);
+    // Show the loading skeleton only on first load, not when re-fetching for a language switch
+    if (!hasLoadedRef.current) setIsLoading(true);
 
     Promise.allSettled([
       ApiClient.get('/categories'),
@@ -143,16 +149,18 @@ export const DesktopStorefront = ({ onNavigate }) => {
         setOffers(Array.isArray(offerList) ? offerList : []);
       }
 
+      hasLoadedRef.current = true;
+
       setIsLoading(false);
     }).catch((err) => {
       console.error('Error fetching catalog data:', err);
-      if (isMounted) setIsLoading(false);
+      if (isMounted) { hasLoadedRef.current = true; setIsLoading(false); }
     });
 
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [dataLang]);
 
   // Filter subcategories for currently selected category
   const activeSubcategories = useMemo(() => {
@@ -299,7 +307,7 @@ export const DesktopStorefront = ({ onNavigate }) => {
             </h1>
 
             <p className="animate-hero-fade-up-delay-2 text-sm sm:text-base text-white/80 max-w-md leading-relaxed font-medium">
-              {appearance?.tagline || t.heroDesc}
+              {translatedTagline || t.heroDesc}
             </p>
 
             <div className="animate-hero-fade-up-delay-3 pt-2 flex flex-wrap items-center gap-3">

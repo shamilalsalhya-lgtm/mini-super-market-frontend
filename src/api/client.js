@@ -1,3 +1,5 @@
+import { maybeTranslateResponse } from '../locales/dynamicTranslate';
+
 // Local API URL (commented out)
 // const API_BASE_URL = 'http://localhost:5000/api';
 // const API_BASE_URL = '/api';
@@ -103,7 +105,10 @@ export const get = (endpoint, params = {}) => {
     }
   });
   const queryString = query.toString() ? `?${query.toString()}` : '';
-  return request(`${endpoint}${queryString}`, { method: 'GET' });
+  // Storefront data is auto-translated into the selected language
+  return request(`${endpoint}${queryString}`, { method: 'GET' }).then((data) =>
+    maybeTranslateResponse(endpoint, data)
+  );
 };
 
 export const post = (endpoint, body = {}) => {

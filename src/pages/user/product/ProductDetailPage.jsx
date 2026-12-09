@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { 
   ArrowLeft, 
   Share2, 
@@ -8,6 +8,7 @@ import {
 import ApiClient from '../../../api/client';
 import { cn } from '../../../lib/utils';
 import { Shimmer, ProductCardShimmer } from '../../../components/common/Shimmer';
+import { useAppLanguage } from '../../../locales/dynamicTranslate';
 
 // Helper to remove weight/quantity like (500g), (1kg), - 500g, etc.
 const cleanProductName = (name = '') => {
@@ -19,6 +20,9 @@ const cleanProductName = (name = '') => {
 };
 
 export const ProductDetailPage = ({ productId = 'prod-chk-2', onNavigate }) => {
+  // Re-fetch (and re-translate) dynamic data when the language changes
+  const dataLang = useAppLanguage();
+  const hasLoadedRef = useRef(null);
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
   const [selectedImage, setSelectedImage] = useState('');
@@ -29,7 +33,8 @@ export const ProductDetailPage = ({ productId = 'prod-chk-2', onNavigate }) => {
   // Fetch product from DB dynamically
   useEffect(() => {
     let isMounted = true;
-    setLoading(true);
+    // Show the loading skeleton only when the product changes, not on a language switch
+    if (hasLoadedRef.current !== productId) setLoading(true);
 
     const loadProduct = async () => {
       try {
@@ -128,7 +133,7 @@ export const ProductDetailPage = ({ productId = 'prod-chk-2', onNavigate }) => {
       } catch (err) {
         console.error('Failed to load product:', err);
       } finally {
-        if (isMounted) setLoading(false);
+        if (isMounted) { hasLoadedRef.current = productId; setLoading(false); }
       }
     };
 
@@ -138,7 +143,7 @@ export const ProductDetailPage = ({ productId = 'prod-chk-2', onNavigate }) => {
     return () => {
       isMounted = false;
     };
-  }, [productId]);
+  }, [productId, dataLang]);
 
   // Gallery shows only the product's own images (thumbnails hidden when there is just one)
   const galleryImages = useMemo(() => {

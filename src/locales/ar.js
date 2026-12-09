@@ -91,4 +91,9 @@ export default {
   media: 'الإعلام',
   getInTouch: 'تواصل معنا',
   copyright: '© 2026 مركز الصالحية للتموين • جميع الحقوق محفوظة. نظام دليل المتجر.',
+  quickLinks: 'روابط سريعة',
+  viewAllProducts: 'عرض جميع المنتجات',
+  viewAll: 'عرض الكل ←',
+  allRightsReserved: 'جميع الحقوق محفوظة.',
+  scrollToTop: 'العودة إلى الأعلى',
 };
